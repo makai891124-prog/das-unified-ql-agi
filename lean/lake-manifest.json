@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "das_unified_ql_agi",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

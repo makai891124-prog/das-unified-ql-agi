@@ -1,0 +1,15 @@
+name = "das_unified_ql_agi"
+version = "0.1.0"
+defaultTargets = ["AuditUnifiedTCOP"]
+
+[[lean_lib]]
+name = "TwistedPresheafCore"
+
+[[lean_lib]]
+name = "UnifiedSpecializations"
+
+[[lean_lib]]
+name = "EvolutionGovernanceNoGo"
+
+[[lean_lib]]
+name = "AuditUnifiedTCOP"

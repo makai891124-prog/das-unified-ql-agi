@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+lean/.lake/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.DS_Store
+*.egg-info/
+dist/
+build/

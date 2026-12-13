@@ -1,0 +1,50 @@
+% !TEX program = xelatex
+\documentclass[10.5pt,a4paper]{article}
+\usepackage{amsmath,amssymb,booktabs,graphicx,geometry,hyperref}
+\geometry{margin=2.1cm}
+\title{Twisted Cohomological Operator Presheaves (TCOP) and DAS-Unified-QL-AGI:\\
+A Higher-Level Mathematical Abstraction, Zero-Import Lean 4.36.0 Formalization,\\
+and Locally Runnable Quantum-Inspired Self-Iterating System}
+\author{makai891124-prog}
+\date{2026-12-14}
+\begin{document}
+\maketitle
+\begin{abstract}
+We formulate \textbf{Twisted Cohomological Operator Presheaves (TCOP)}, a single higher-level
+mathematical abstraction $\mathcal{T}=(\mathcal{C},\mathcal{A}_\omega,\mathcal{S},\mathcal{V})$
+formalized with zero external imports in Lean~4.36.0 (32 headline theorems, 0 \texttt{sorry},
+0 custom axioms, \texttt{leanchecker --fresh} exit~0). Five previously separate domains---
+Z$_2$ lattice gauge holonomy, local-chart forcing independence, Abramsky--Brandenburger/Fine
+CHSH contextuality with forced negative quasiprobability, non-commutative agent path holonomy,
+and agent evidence reconciliation---are proved as direct functorial specializations alongside
+four governance and complexity no-go boundaries. Empirically on a single 16~GiB RTX~4070~Ti~SUPER,
+$\mathrm{SO}(4)$ GPU parallel scans reach $43.78\times$ speedup ($6.88\times 10^{-15}$ error),
+8Q non-Clifford cross-verification agrees to $8.88e-16$, 50Q T-gate brickwork honestly
+triggers our BQP-cliff guardrail (82.63\% $L_2$ mass discarded), and wake-sleep replay consolidation
+with 4-bit NF4 \texttt{H-LoRA} ($4\times$) and \texttt{O-LoRA} ($8\times$) reduces unseen NLL from
+$5.777$ to $3.378$ / $3.281$
+at 100\% frozen-anchor retention while rejecting adversarial poisoning with exact rollback $\Delta = 0.0$.
+All negative findings (naive-SFT 25\% forgetting, fast-loop 7B code repair tie at 1/4, and 0/6
+verbatim key recall at 40 steps) are preserved verbatim.
+\end{abstract}
+
+\section{Unified TCOP Formalization and Exact No-Go Boundaries}
+See \texttt{THEORY.md} and \texttt{lean/TwistedPresheafCore.lean}, \texttt{lean/UnifiedSpecializations.lean},
+\texttt{lean/EvolutionGovernanceNoGo.lean}, and \texttt{lean/AuditUnifiedTCOP.lean}.
+
+\section{Figures}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig1_tcop_scans_and_bqp_cliff.pdf}
+\caption{GPU $\mathrm{SO}(4)$/Octonion $M_8$ parallel scan scaling and 50Q BQP-cliff truncation guardrail.}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig2_router_and_fast_evolution.pdf}
+\caption{5-seed contextual Hadamard--Walsh routing and live 7B fast-loop code maintenance ablation.}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig3_slow_hlora_olora_evolution.pdf}
+\caption{Real RTX~4070~Ti~SUPER 4-bit NF4 \texttt{H-LoRA} ($4\times$) and \texttt{O-LoRA} ($8\times$) wake-sleep consolidation and adversarial poisoning zero-delta rollback.}
+\end{figure}
+\end{document}

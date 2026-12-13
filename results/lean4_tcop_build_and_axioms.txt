@@ -1,0 +1,48 @@
+﻿✔ [6/10] Built UnifiedSpecializations (1.6s)
+ℹ [8/10] Built AuditUnifiedTCOP (977ms)
+info: AuditUnifiedTCOP.lean:14:0: 'DAS.TCOP.global_lift_implies_coboundary_zero' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:15:0: 'DAS.TCOP.obstruction_forbids_global_lift' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:16:0: 'DAS.TCOP.holonomy_gauge_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AuditUnifiedTCOP.lean:17:0: 'DAS.TCOP.torsor_global_section_iff_holonomy_one' depends on axioms: [propext, Quot.sound]
+info: AuditUnifiedTCOP.lean:18:0: 'DAS.TCOP.walsh_orthogonality' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:19:0: 'DAS.TCOP.walsh_inversion' depends on axioms: [propext, Quot.sound]
+info: AuditUnifiedTCOP.lean:20:0: 'DAS.TCOP.Quat.mul_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AuditUnifiedTCOP.lean:21:0: 'DAS.TCOP.Quat.noncommutative' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:22:0: 'DAS.TCOP.Quat.normSq_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AuditUnifiedTCOP.lean:23:0: 'DAS.TCOP.Quat.so4_sandwich_normSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AuditUnifiedTCOP.lean:24:0: 'DAS.TCOP.Quat.left_envelope_scaled_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AuditUnifiedTCOP.lean:25:0: 'DAS.TCOP.Oct.nonassociative' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:26:0: 'DAS.TCOP.Oct.normSq_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AuditUnifiedTCOP.lean:27:0: 'DAS.TCOP.Oct.left_alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AuditUnifiedTCOP.lean:28:0: 'DAS.TCOP.Oct.left_envelope_scaled_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AuditUnifiedTCOP.lean:29:0: 'DAS.TCOP.Oct.envelope_composition_assoc' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:30:0: 'DAS.TCOP.Sed.sedenion_zero_divisor_obstruction' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:32:0: 'DAS.TCOP.Specializations.mobius_no_global_section' depends on axioms: [propext, Quot.sound]
+info: AuditUnifiedTCOP.lean:33:0: 'DAS.TCOP.Specializations.double_cover_always_trivializes' depends on axioms: [propext, Quot.sound]
+info: AuditUnifiedTCOP.lean:34:0: 'DAS.TCOP.Specializations.discrete_stokes_2plaquette' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AuditUnifiedTCOP.lean:35:0: 'DAS.TCOP.Specializations.forcing_monotonic' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:36:0: 'DAS.TCOP.Specializations.forcing_twist_independent_of_local_charts' depends on axioms: [propext, Quot.sound]
+info: AuditUnifiedTCOP.lean:37:0: 'DAS.TCOP.Specializations.classical_global_section_chsh_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: AuditUnifiedTCOP.lean:38:0: 'DAS.TCOP.Specializations.negativity_forced_by_chsh_violation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: AuditUnifiedTCOP.lean:39:0: 'DAS.TCOP.Specializations.signed_witness_exceeds_classical_with_positive_marginals' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: AuditUnifiedTCOP.lean:40:0: 'DAS.TCOP.Specializations.commutative_agent_order_blind' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:41:0: 'DAS.TCOP.Specializations.quaternion_agent_separates_action_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: AuditUnifiedTCOP.lean:42:0: 'DAS.TCOP.Specializations.evidence_obstruction_forbids_certified_descent' depends on axioms: [propext]
+info: AuditUnifiedTCOP.lean:44:0: 'DAS.TCOP.Governance.self_grading_admits_trivial_hack' does not depend on any axioms
+info: AuditUnifiedTCOP.lean:45:0: 'DAS.TCOP.Governance.external_gate_preserves_anchors_all_generations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: AuditUnifiedTCOP.lean:46:0: 'DAS.TCOP.Governance.poisoned_candidate_exact_zero_delta' depends on axioms: [propext, Quot.sound]
+info: AuditUnifiedTCOP.lean:47:0: 'DAS.TCOP.Governance.truncation_exceeds_tol_forbids_exact_cert' depends on axioms: [propext, Quot.sound]
+Build completed successfully (10 jobs).
+
+=== leanchecker --fresh ===
+
