@@ -336,6 +336,22 @@ def _train_lora_steps(
     }
 
 
+def evaluate_slow_promotion_gate(eval_base: Dict[str, Any], eval_cand: Dict[str, Any]) -> tuple[bool, str]:
+    """Strict external promotion gate aligned with EvolutionGovernanceNoGo.lean.
+
+    Requires:
+      1. Zero anchor regression (`anchor_acc >= base_anchor_acc`), AND
+      2. Strict greedy task-level unseen accuracy gain (`unseen_key_acc > base_unseen_key_acc`).
+    Teacher-forced NLL drops without discrete task-level accuracy improvement (e.g. 0/6 -> 0/6)
+    are explicitly rejected to prevent likelihood-overfit false promotions.
+    """
+    if eval_cand["anchor_acc"] < eval_base["anchor_acc"]:
+        return False, "REJECTED_ANCHOR_REGRESSION"
+    if eval_cand["unseen_key_acc"] <= eval_base["unseen_key_acc"]:
+        return False, "REJECTED_NLL_ONLY_NO_TASK_GAIN"
+    return True, "PROMOTED"
+
+
 def run_slow_hlora_self_evolution(
     store: UnifiedMissionStore,
     output_dir: Path | str = Path("results"),
@@ -414,12 +430,9 @@ def run_slow_hlora_self_evolution(
     snap_gen1 = snapshot_lora_state(model)
     sha_gen1 = lora_state_sha256(snap_gen1)
 
-    gen1_improved = (eval_gen1["unseen_key_acc"] > eval_gen0["unseen_key_acc"]) or (
-        eval_gen1["unseen_val_loss"] < eval_gen0["unseen_val_loss"] - 0.5
-    )
-    gen1_anchor_ok = eval_gen1["anchor_acc"] >= eval_gen0["anchor_acc"]
+    gen1_promote_ok, gen1_gate_reason = evaluate_slow_promotion_gate(eval_gen0, eval_gen1)
 
-    if gen1_improved and gen1_anchor_ok:
+    if gen1_promote_ok:
         gen1_decision = "PROMOTED"
         active_snap = snap_gen1
         active_sha = sha_gen1
@@ -441,7 +454,7 @@ def run_slow_hlora_self_evolution(
         )
         ckpt_mb = round(ckpt_path.stat().st_size / (1024 * 1024), 3)
     else:
-        gen1_decision = "REJECTED_ROLLED_BACK"
+        gen1_decision = f"REJECTED_ROLLED_BACK:{gen1_gate_reason}"
         restore_lora_state(model, snap_gen0)
         active_snap = snap_gen0
         active_sha = sha_gen0

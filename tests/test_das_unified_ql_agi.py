@@ -14,6 +14,7 @@ import torch
 import torch.nn as nn
 
 from das_ql_agi.evolution.fast_evolution import benchmark_quantum_vs_classical_router
+from das_ql_agi.evolution.slow_hlora_evolution import evaluate_slow_promotion_gate
 from das_ql_agi.quantum_core import (
     EvidenceChart,
     SparsePauliPropagator,
@@ -244,6 +245,23 @@ class TestVerifiersAndAutonomousRuntime(unittest.TestCase):
             txt = p.read_text(encoding="utf-8", errors="ignore")
             for rx in secret_rxs:
                 self.assertIsNone(rx.search(txt), f"Potential secret found in {p}")
+
+    def test_10_slow_promotion_gate_rejects_nll_only_zero_accuracy_gain(self) -> None:
+        base = {"unseen_key_acc": 0.0, "unseen_val_loss": 5.77, "anchor_acc": 1.0}
+        nll_only = {"unseen_key_acc": 0.0, "unseen_val_loss": 3.20, "anchor_acc": 1.0}
+        ok1, reason1 = evaluate_slow_promotion_gate(base, nll_only)
+        self.assertFalse(ok1)
+        self.assertEqual(reason1, "REJECTED_NLL_ONLY_NO_TASK_GAIN")
+
+        anchor_drop = {"unseen_key_acc": 0.5, "unseen_val_loss": 2.80, "anchor_acc": 0.75}
+        ok2, reason2 = evaluate_slow_promotion_gate(base, anchor_drop)
+        self.assertFalse(ok2)
+        self.assertEqual(reason2, "REJECTED_ANCHOR_REGRESSION")
+
+        real_gain = {"unseen_key_acc": 0.3333, "unseen_val_loss": 3.10, "anchor_acc": 1.0}
+        ok3, reason3 = evaluate_slow_promotion_gate(base, real_gain)
+        self.assertTrue(ok3)
+        self.assertEqual(reason3, "PROMOTED")
 
 
 if __name__ == "__main__":
