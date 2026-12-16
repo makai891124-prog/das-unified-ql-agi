@@ -70,7 +70,7 @@ def make_fig1(data: dict) -> None:
         disc,
         bottom=kept,
         width=0.55,
-        label="Discarded L2 Mass (BQP Cliff)",
+        label="Discarded squared mass",
         color="#dc2626",
         alpha=0.85,
         edgecolor="#0f172a",
@@ -79,11 +79,12 @@ def make_fig1(data: dict) -> None:
     ax2.set_xticklabels(regimes, fontsize=8.5)
     ax2.set_ylabel("Normalized Operator L2 Mass")
     ax2.set_ylim(0, 1.22)
-    ax2.set_title("B. 50-Qubit Sparse Pauli BQP-Cliff Guardrail\n(Exact Conservation: Kept + Discarded = 1.0)")
+    ax2.set_title("B. 50-Qubit Sparse Pauli Budget\n(Squared mass and absolute observable bound)")
     ax2.legend(loc="lower left", fontsize=8.3, framealpha=0.92)
     ax2.grid(axis="y")
     for i, c in enumerate(cliff):
-        tag = "EXACT\n(0.0% lost)" if c["certifies_exact"] else f"WARN\n({c['discarded_l2_mass']*100:.1f}% lost)"
+        bound = c.get("expectation_error_bound")
+        tag = "Legacy\n(no bound)" if bound is None else f"Bound\n{bound:.2g}"
         ax2.text(
             i,
             1.025,
@@ -91,7 +92,7 @@ def make_fig1(data: dict) -> None:
             ha="center",
             va="bottom",
             fontsize=7.8,
-            color="#0f766e" if c["certifies_exact"] else "#b91c1c",
+            color="#0f766e" if c.get("within_tolerance") else "#b91c1c",
             fontweight="bold",
         )
 

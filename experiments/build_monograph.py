@@ -170,7 +170,7 @@ def build_html_monograph(data: dict) -> str:
 
 <div class="callout">
   <b>中文摘要（实事求是声明）：</b>
-  本文针对前期分散在多个实验仓中的代数、拓扑规范场、力迫法、量子语境性、超复数扫描与本地自主智能体工作，给出一个真正意义上的<b>高阶统一数学抽象</b>——<b>扭曲上同调算子预层（Twisted Cohomological Operator Presheaves, TCOP）</b>，而非松散的形式化对齐或口头类比。我们在零外部库依赖的 Lean 4.36.0 中形式化并经 <code>leanchecker --fresh</code> 独立验证了 <b>32 条核心定理</b>（0 <code>sorry</code>、0 <code>native_decide</code>、0 自定义公理），证明了五个领域均为同一父结构的精确函子特例，同时严格证明了经典模拟的 <code>BQP</code> 截断边界、十六元数零因子上限与自评分不可靠性等不可能定理。在工程落地层面，我们交付了本地可运行的统一系统 <code>das-unified-ql-agi</code>，并在 RTX 4070 Ti SUPER 上完成了全量 GPU 并行扫描、50Q 复杂度悬崖、5 域自主任务与双速进化实测；所有负结果与局限均原样披露，不宣称消费级显卡已达成人类级通用人工智能（AGI）或通用量子指数加速。
+  本文针对前期分散在多个实验仓中的代数、拓扑规范场、力迫法、量子语境性、超复数扫描与本地自主智能体工作，给出一个真正意义上的<b>高阶统一数学抽象</b>——<b>扭曲上同调算子预层（Twisted Cohomological Operator Presheaves, TCOP）</b>，而非松散的形式化对齐或口头类比。我们在零外部库依赖的 Lean 4.36.0 中形式化并经 <code>leanchecker --fresh</code> 独立验证了 <b>32 条核心定理</b>（0 <code>sorry</code>、0 <code>native_decide</code>、0 自定义公理），证明了五个领域均为同一父结构的精确函子特例，同时严格证明了特定模拟器的截断计量条件、十六元数零因子上限与自评分不可靠性等不可能定理。在工程落地层面，我们交付了本地可运行的统一系统 <code>das-unified-ql-agi</code>，并在 RTX 4070 Ti SUPER 上完成了全量 GPU 并行扫描、50Q 复杂度悬崖、5 域自主任务与双速进化实测；所有负结果与局限均原样披露，不宣称消费级显卡已达成人类级通用人工智能（AGI）或通用量子指数加速。
 </div>
 
 <h2>1. Unified Higher-Level Abstraction: Twisted Cohomological Operator Presheaves (TCOP)</h2>
@@ -214,21 +214,21 @@ def build_html_monograph(data: dict) -> str:
   Every quantum-inspired algebraic primitive in <code>das_ql_agi/quantum_core/</code> is benchmarked directly on the local
   NVIDIA GeForce RTX 4070 Ti SUPER (<code>float64</code>) against sequential and complex128 exact references.
   Crucially, instead of pretending classical simulation achieves exponential BQP speedup, our sparse Pauli propagator
-  enforces exact operator L<sub>2</sub> conservation (<code>kept + discarded = 1.0</code>) and triggers <code>bqp_cliff_warning = True</code>
-  whenever non-Clifford magic drives discarded mass above tolerance.
+  reports squared Pauli mass as a diagnostic. The absolute observable bound includes discarded coefficients
+  and arithmetic uncertainty. Legacy data predating this bound cannot certify observables.
 </p>
 
 <div class="fig">
   <img src="fig1_tcop_scans_and_bqp_cliff.png" alt="TCOP GPU Scans and BQP Cliff"/>
-  <div class="cap"><b>Figure 1.</b> (A) Exact float64 GPU parallel prefix scans for SO(4) (up to <b>{s512['so4_speedup_x']}x</b> speedup at T=512, max error <b>{s512['so4_parallel_vs_seq_max_err']:.2e}</b>) and the associative Octonion M<sub>8</sub> envelope (max error <b>{s512['octonion_m8_parallel_vs_seq_max_err']:.2e}</b>). (B) 50-qubit brickwork magic-angle sweep showing exact transition from Clifford (0.0% lost, <code>EXACT</code>) to T-gate BQP cliff (<b>{cliff[3]['discarded_l2_mass']*100:.1f}%</b> L<sub>2</sub> mass discarded, <code>WARN</code>).</div>
+  <div class="cap"><b>Figure 1.</b> (A) Exact float64 GPU parallel prefix scans for SO(4) (up to <b>{s512['so4_speedup_x']}x</b> speedup at T=512, max error <b>{s512['so4_parallel_vs_seq_max_err']:.2e}</b>) and the associative Octonion M<sub>8</sub> envelope (max error <b>{s512['octonion_m8_parallel_vs_seq_max_err']:.2e}</b>). (B) 50-qubit brickwork magic-angle sweep from Clifford to a T-gate truncation stress test (<b>{cliff[3]['discarded_l2_mass']*100:.1f}%</b> L<sub>2</sub> mass discarded).</div>
 </div>
 
 <table>
   <tr><th>Verification Benchmark</th><th>Exact / Reference</th><th>Candidate / Observed</th><th>Error / Telemetry</th><th>Verdict</th></tr>
     <tr><td>SO(4) GPU Parallel Scan (T=512, B=32)</td><td>Sequential SO(4)</td><td>Parallel Hillis–Steele ({s512['so4_speedup_x']}x faster)</td><td>max err {s512['so4_parallel_vs_seq_max_err']:.2e}, norm drift {s512['so4_unit_norm_max_drift']:.2e}</td><td>PASS</td></tr>
     <tr><td>Octonion M<sub>8</sub> Envelope Scan (T=512)</td><td>Sequential L<sub>O</sub>(a)</td><td>Parallel M<sub>8</sub> scan (raw O non-assoc = 2.0)</td><td>max err {s512['octonion_m8_parallel_vs_seq_max_err']:.2e}, norm drift {s512['octonion_m8_unit_norm_max_drift']:.2e}</td><td>PASS</td></tr>
-    <tr><td>8-Qubit Non-Clifford Cross-Verify</td><td>ExactStatevector ({q8['exact']:.10f})</td><td>SparsePauli ({q8['pauli']:.10f})</td><td>abs diff = <b>{q8['abs_diff']:.2e}</b></td><td>CERTIFIED_GLOBAL_DESCENT</td></tr>
-    <tr><td>50-Qubit T-Gate Brickwork (θ=π/4)</td><td>Exact L<sub>2</sub> conservation = 1.0</td><td>Kept={cliff[3]['kept_l2_mass']:.4f}, Disc={cliff[3]['discarded_l2_mass']:.4f}</td><td>82.63% discarded &gt; tol</td><td>OBSTRUCTION_REFUSED (Honest)</td></tr>
+    <tr><td>8-Qubit Non-Clifford Cross-Verify</td><td>Statevector reference ({q8['exact']:.10f})</td><td>SparsePauli ({q8['pauli']:.10f})</td><td>abs diff = <b>{q8['abs_diff']:.2e}</b></td><td>{q8["verdict"] if "pauli_telemetry" in q8 else "Legacy numerical comparison"}</td></tr>
+    <tr><td>50-Qubit T-Gate Brickwork (θ=π/4)</td><td>Squared-mass diagnostic</td><td>Kept={cliff[3]['kept_l2_mass']:.4f}, Disc={cliff[3]['discarded_l2_mass']:.4f}</td><td>Absolute error bound: {cliff[3].get("expectation_error_bound", "unavailable")}</td><td>Single backend</td></tr>
     <tr><td>Contextual XOR Routing (5 seeds)</td><td>Classical UCB1 ({router['mean_classical_ucb_late_acc']*100:.2f}%)</td><td>Hadamard-Walsh Router (k=0)</td><td><b>{router['mean_amplitude_walsh_late_acc']*100:.2f}%</b> late accuracy</td><td>Spectral Inductive Bias Verified</td></tr>
 </table>
 
@@ -342,8 +342,9 @@ CHSH contextuality with forced negative quasiprobability, non-commutative agent 
 and agent evidence reconciliation---are proved as direct functorial specializations alongside
 four governance and complexity no-go boundaries. Empirically on a single 16~GiB RTX~4070~Ti~SUPER,
 $\mathrm{{SO}}(4)$ GPU parallel scans reach ${s512['so4_speedup_x']}\times$ speedup ($6.88\times 10^{{-15}}$ error),
-8Q non-Clifford cross-verification agrees to ${q8['abs_diff']:.2e}$, 50Q T-gate brickwork honestly
-triggers our BQP-cliff guardrail (82.63\% $L_2$ mass discarded), and wake-sleep replay consolidation
+8Q non-Clifford cross-verification has absolute difference ${q8['abs_diff']:.2e}$, 50Q T-gate brickwork
+discards {pa['bqp_cliff_50q_sweep'][3]['discarded_l2_mass']*100:.2f}\% squared mass
+(a diagnostic, not a certificate of observable accuracy), and wake-sleep replay consolidation
 with 4-bit NF4 \texttt{{H-LoRA}} ($4\times$) and \texttt{{O-LoRA}} ($8\times$) reduces unseen NLL from
 $5.777$ to ${h_ws['gen1_consolidation']['eval']['unseen_val_loss']:.3f}$ / ${o_ws['gen1_consolidation']['eval']['unseen_val_loss']:.3f}$
 at 100\% frozen-anchor retention while rejecting adversarial poisoning with exact rollback $\Delta = 0.0$.

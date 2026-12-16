@@ -4,7 +4,7 @@ Combines:
 1. `ExactStatevectorSim`: complex128 Schrödinger reference simulator (exact up to ~16 qubits);
 2. `SparsePauliPropagator`: Heisenberg-picture bit-packed `(x_mask, z_mask)` Pauli propagator
    supporting exact Clifford evolution (O(1) terms), arbitrary non-Clifford Rz(θ) rotations,
-   depolarizing noise, and **strict operator L₂ truncation-mass accounting** directly enforcing
+   Rx rotations and explicit observable error accounting enforcing
    `EvolutionGovernanceNoGo.truncation_exceeds_tol_forbids_exact_cert`.
 3. `cross_verify_circuit`: cross-checks both independent engines and produces a TCOP
    `SheafReconciliationReport` so any discrepancy or BQP-cliff truncation triggers an explicit
@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from .pauli_budget import PauliBudget, rotation_factors
 from .sheaf_obstruction import EvidenceChart, compute_cech_obstructions
 
 
@@ -119,6 +120,12 @@ class SparsePauliPropagator:
     """
 
     def __init__(self, n_qubits: int, max_terms: int = 8192, min_abs_coeff: float = 1e-12) -> None:
+        if not isinstance(n_qubits, int) or n_qubits <= 0:
+            raise ValueError("n_qubits must be a positive integer")
+        if not isinstance(max_terms, int) or max_terms < 0:
+            raise ValueError("max_terms must be a nonnegative integer")
+        if not math.isfinite(min_abs_coeff) or min_abs_coeff < 0:
+            raise ValueError("min_abs_coeff must be finite and nonnegative")
         self.n_qubits = n_qubits
         self.max_terms = max_terms
         self.min_abs_coeff = min_abs_coeff
@@ -133,25 +140,31 @@ class SparsePauliPropagator:
         target_qubit: int,
         truncation_tol: float = 1e-4,
     ) -> Dict[str, Any]:
+        if not isinstance(target_qubit, int) or not 0 <= target_qubit < self.n_qubits:
+            raise ValueError("invalid target qubit")
+        if not math.isfinite(truncation_tol) or truncation_tol < 0:
+            raise ValueError("truncation_tol must be finite and nonnegative")
         # Start with O = Z_{target_qubit}
         terms: Dict[Tuple[int, int], float] = {(0, 1 << target_qubit): 1.0}
-        discarded_l2 = 0.0
-        peak_terms = 1
+        budget = PauliBudget()
+        if self.max_terms == 0 or self.min_abs_coeff > 1.0:
+            budget.discard(1.0)
+            terms.clear()
+        peak_terms = len(terms)
 
         # Heisenberg back-propagation applies U† O U in reverse gate order
         for name, qubits, param in reversed(gates):
             g = name.upper()
+            arity = 2 if g in ("CZ", "CX", "CNOT") else 1
+            if (len(qubits) != arity or len(set(qubits)) != arity or
+                    any(not isinstance(q, int) or not 0 <= q < self.n_qubits for q in qubits)):
+                raise ValueError(f"invalid qubits for {name}")
+            if param is not None and not math.isfinite(param):
+                raise ValueError("gate parameter must be finite")
             nxt: Dict[Tuple[int, int], float] = {}
 
             def _add(xm: int, zm: int, val: float) -> None:
-                if abs(val) < self.min_abs_coeff:
-                    return
-                key = (xm, zm)
-                nv = nxt.get(key, 0.0) + val
-                if abs(nv) < self.min_abs_coeff:
-                    nxt.pop(key, None)
-                else:
-                    nxt[key] = nv
+                budget.merge(nxt, (xm, zm), val)
 
             if g == "H":
                 q = qubits[0]
@@ -189,36 +202,36 @@ class SparsePauliPropagator:
                 q = qubits[0]
                 bit = 1 << q
                 th = float(param or 0.0)
-                co, si = math.cos(th), math.sin(th)
+                (co, ec), (si, es) = rotation_factors(th)
                 for (xm, zm), c in terms.items():
                     bx = (xm >> q) & 1
                     bz = (zm >> q) & 1
                     # Rz(θ)† X Rz(θ) = cos θ X - sin θ Y
                     # Rz(θ)† Y Rz(θ) = cos θ Y + sin θ X
                     if bx == 1 and bz == 0:
-                        _add(xm, zm, c * co)
-                        _add(xm, zm ^ bit, -c * si)
+                        _add(xm, zm, budget.multiply(c, co, ec))
+                        _add(xm, zm ^ bit, -budget.multiply(c, si, es))
                     elif bx == 1 and bz == 1:
-                        _add(xm, zm, c * co)
-                        _add(xm, zm ^ bit, c * si)
+                        _add(xm, zm, budget.multiply(c, co, ec))
+                        _add(xm, zm ^ bit, budget.multiply(c, si, es))
                     else:
                         _add(xm, zm, c)
             elif g == "RX":
                 q = qubits[0]
                 bit = 1 << q
                 th = float(param or 0.0)
-                co, si = math.cos(th), math.sin(th)
+                (co, ec), (si, es) = rotation_factors(th)
                 for (xm, zm), c in terms.items():
                     bx = (xm >> q) & 1
                     bz = (zm >> q) & 1
                     # Rx(θ)† Z Rx(θ) = cos θ Z + sin θ Y
                     # Rx(θ)† Y Rx(θ) = cos θ Y - sin θ Z
                     if bx == 0 and bz == 1:
-                        _add(xm, zm, c * co)
-                        _add(xm ^ bit, zm, c * si)
+                        _add(xm, zm, budget.multiply(c, co, ec))
+                        _add(xm ^ bit, zm, budget.multiply(c, si, es))
                     elif bx == 1 and bz == 1:
-                        _add(xm, zm, c * co)
-                        _add(xm ^ bit, zm, -c * si)
+                        _add(xm, zm, budget.multiply(c, co, ec))
+                        _add(xm ^ bit, zm, -budget.multiply(c, si, es))
                     else:
                         _add(xm, zm, c)
             elif g == "CZ":
@@ -250,9 +263,9 @@ class SparsePauliPropagator:
                     # CNOT† = CNOT: Xc -> Xc Xt, Zt -> Zc Zt; sign flip when Xc and Zt combine with existing Y
                     # Exact phase formula via symplectic product:
                     # Xc Zt -> -Yc Yt  (when xc=1, zc=0, xt=0, zt=1 -> sign -1)
-                    # Yc Yt -> +Xc Zt  (when xc=1, zc=1, xt=1, zt=1 -> sign +1)
+                    # Yc Yt -> -Xc Zt  (when xc=1, zc=1, xt=1, zt=1 -> sign -1)
                     # Yc Zt -> +Xc Yt  (when xc=1, zc=1, xt=0, zt=1 -> sign +1)
-                    # Xc Yt -> -Yc Xt  (when xc=1, zc=0, xt=1, zt=1 -> sign -1)
+                    # Xc Yt -> +Yc Xt  (when xc=1, zc=0, xt=1, zt=1 -> sign +1)
                     nxm = xm ^ (bt if xc else 0)
                     nzm = zm ^ (bc if zt else 0)
                     sign = -1.0 if (xc and zt and (zc == xt)) else 1.0
@@ -260,32 +273,34 @@ class SparsePauliPropagator:
             else:
                 raise ValueError(f"Unsupported gate in SparsePauliPropagator: {name!r}")
 
+            # Only prune completed coefficients, never individual path contributions.
+            if self.min_abs_coeff:
+                for key in [k for k, c in nxt.items() if abs(c) < self.min_abs_coeff]:
+                    budget.discard(nxt.pop(key))
             if len(nxt) > self.max_terms:
                 items = sorted(nxt.items(), key=lambda kv: abs(kv[1]), reverse=True)
                 kept_items = items[: self.max_terms]
                 dropped_items = items[self.max_terms :]
-                discarded_l2 += sum(v * v for _, v in dropped_items)
+                for _, v in dropped_items:
+                    budget.discard(v)
                 nxt = dict(kept_items)
 
             terms = nxt
             peak_terms = max(peak_terms, len(terms))
 
         # Expectation on |0...0⟩ picks ONLY terms with x_mask == 0!
-        exp_val = sum(c for (xm, _zm), c in terms.items() if xm == 0)
-        kept_l2 = sum(c * c for c in terms.values())
-        total_l2 = kept_l2 + discarded_l2
-        rel_discarded = discarded_l2 / max(total_l2, 1e-15)
-        certifies_exact = discarded_l2 <= truncation_tol
-
+        telemetry = budget.readout(terms)
+        kept_l2 = math.fsum(c * c for c in terms.values())
+        total_l2 = kept_l2 + budget.discarded_l2_mass
         return {
-            "expectation_z": float(exp_val),
-            "kept_l2_mass": float(kept_l2),
-            "discarded_l2_mass": float(discarded_l2),
-            "relative_discarded_ratio": float(rel_discarded),
-            "peak_pauli_terms": int(peak_terms),
-            "final_pauli_terms": int(len(terms)),
-            "certifies_exact": bool(certifies_exact),
-            "bqp_cliff_warning": not certifies_exact,
+            **telemetry,
+            "kept_l2_mass": kept_l2,
+            "relative_discarded_ratio": budget.discarded_l2_mass / total_l2 if total_l2 else 0.0,
+            "peak_pauli_terms": peak_terms,
+            "final_pauli_terms": len(terms),
+            "within_tolerance": telemetry["expectation_error_bound"] <= truncation_tol,
+            # Legacy name: warns about any truncation, not a complexity-class test.
+            "bqp_cliff_warning": not telemetry["no_truncation"],
         }
 
 
@@ -307,10 +322,11 @@ def cross_verify_circuit(
     target_qubit: int = 0,
     max_terms: int = 8192,
     tol: float = 1e-10,
+    min_abs_coeff: float = 1e-12,
 ) -> QuantumVerificationResult:
     """Cross-verify a circuit using independent ExactStatevectorSim (when n ≤ 14) and SparsePauliPropagator,
     reconciling both charts via the TCOP Čech obstruction detector."""
-    prop = SparsePauliPropagator(n_qubits, max_terms=max_terms)
+    prop = SparsePauliPropagator(n_qubits, max_terms=max_terms, min_abs_coeff=min_abs_coeff)
     p_res = prop.propagate_z_expectation(gates, target_qubit=target_qubit, truncation_tol=tol)
 
     exact_val: Optional[float] = None
@@ -321,7 +337,6 @@ def cross_verify_circuit(
             source_kind="quantum_pauli_prop",
             observations={
                 f"Z_{target_qubit}": p_res["expectation_z"],
-                "exact_regime": p_res["certifies_exact"],
             },
             authority_rank=1,
             tolerance=tol,
@@ -339,7 +354,6 @@ def cross_verify_circuit(
                 source_kind="quantum_exact_ref",
                 observations={
                     f"Z_{target_qubit}": exact_val,
-                    "exact_regime": True,
                 },
                 authority_rank=2,
                 tolerance=tol,
@@ -347,7 +361,11 @@ def cross_verify_circuit(
         )
 
     report = compute_cech_obstructions(charts, default_tol=tol)
-    passed = report.coboundary_zero and p_res["certifies_exact"]
+    p_res["reference_available"] = exact_val is not None
+    p_res["reference_agrees"] = abs_diff is not None and math.isfinite(abs_diff) and abs_diff <= tol
+    passed = bool(report.coboundary_zero and p_res["reference_agrees"] and p_res["within_tolerance"])
+    verdict = ("UNVERIFIED_NO_REFERENCE" if exact_val is None else
+               "NUMERICAL_AGREEMENT" if passed else "OBSTRUCTION_DETECTED")
     return QuantumVerificationResult(
         n_qubits=n_qubits,
         target_qubit=target_qubit,
@@ -355,6 +373,6 @@ def cross_verify_circuit(
         pauli_expectation=p_res["expectation_z"],
         abs_diff=abs_diff,
         pauli_telemetry=p_res,
-        sheaf_verdict=report.verdict,
+        sheaf_verdict=verdict,
         passed=passed,
     )

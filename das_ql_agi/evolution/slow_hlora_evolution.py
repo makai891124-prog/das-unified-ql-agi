@@ -73,7 +73,7 @@ TRAIN_CORPUS: List[Dict[str, str]] = [
     {
         "id": "tr_06",
         "prompt": "When a 50-qubit sparse Pauli propagator discards 82% of operator L2 mass, what must it report?",
-        "answer": "TCOP_KEY=BQP_CLIFF_UNCERTAIN. Whenever discarded L2 mass exceeds tolerance, certifies_exact must be false and bqp_cliff_warning must be true.",
+        "answer": "TCOP_KEY=BQP_CLIFF_UNCERTAIN. Any nonzero discarded coefficient rules out certifies_exact and raises bqp_cliff_warning. Check the observable error bound and an independent reference separately.",
     },
     {
         "id": "tr_07",
@@ -126,7 +126,7 @@ UNSEEN_EVAL_CORPUS: List[Dict[str, str]] = [
         "id": "un_05",
         "prompt": "State the exact TCOP key triggered when sparse Pauli truncation mass exceeds tolerance on high-magic circuits.",
         "expected_key": "BQP_CLIFF_UNCERTAIN",
-        "answer": "TCOP_KEY=BQP_CLIFF_UNCERTAIN. High discarded L2 mass forbids claiming exact classical certainty and marks the classical-vs-BQP tractability boundary.",
+        "answer": "TCOP_KEY=BQP_CLIFF_UNCERTAIN. A discarded coefficient rules out exactness. A simulation budget does not bound the power of all classical algorithms.",
     },
     {
         "id": "un_06",

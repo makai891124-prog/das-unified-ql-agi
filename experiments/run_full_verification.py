@@ -94,7 +94,8 @@ def run_part_a_algebra_and_quantum_cliff() -> Dict[str, Any]:
         cliff_sweep.append(p)
         print(
             f"  50Q {label:20s}: peak_terms={p['peak_pauli_terms']:4d}, "
-            f"discarded_L2={p['discarded_l2_mass']:.4f}, exact={p['certifies_exact']}"
+            f"discarded_L2={p['discarded_l2_mass']:.5g}, discarded_count={p['discarded_count']}, "
+            f"observable_bound={p['expectation_error_bound']:.5g}, exact={p['certifies_exact']}"
         )
 
     # Non-commutative SO(4) order separation vs commutative bag-of-actions
@@ -116,6 +117,7 @@ def run_part_a_algebra_and_quantum_cliff() -> Dict[str, Any]:
             "abs_diff": qv8.abs_diff,
             "verdict": qv8.sheaf_verdict,
             "passed": qv8.passed,
+            "pauli_telemetry": qv8.pauli_telemetry,
         },
         "bqp_cliff_50q_sweep": cliff_sweep,
         "so4_order_separation_distance": round(d_order, 6),

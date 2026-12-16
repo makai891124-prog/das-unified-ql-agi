@@ -73,6 +73,7 @@ def cmd_verify_quantum(_args: argparse.Namespace) -> int:
             "abs_diff": qv.abs_diff,
             "verdict": qv.sheaf_verdict,
             "passed": qv.passed,
+            "pauli_telemetry": qv.pauli_telemetry,
         },
         "router_ablation": benchmark_quantum_vs_classical_router(),
     }

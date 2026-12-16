@@ -278,27 +278,28 @@ def verify_quantum_circuit(
     target_qubit: int = 0,
     max_terms: int = 8192,
     tol: float = 1e-10,
+    min_abs_coeff: float = 1e-12,
 ) -> VerificationReceipt:
-    res = cross_verify_circuit(n_qubits, gates, target_qubit=target_qubit, max_terms=max_terms, tol=tol)
+    res = cross_verify_circuit(n_qubits, gates, target_qubit=target_qubit, max_terms=max_terms,
+                               tol=tol, min_abs_coeff=min_abs_coeff)
     obs: List[str] = []
-    if res.pauli_telemetry["bqp_cliff_warning"]:
-        obs.append(
-            f"BQP-cliff truncation warning: discarded_l2={res.pauli_telemetry['discarded_l2_mass']:.4f} > tol={tol}"
-        )
-    if res.abs_diff is not None and res.abs_diff > tol:
+    if not res.pauli_telemetry["reference_available"]:
+        obs.append("No independent statevector reference above 14 qubits")
+    if not res.pauli_telemetry["within_tolerance"]:
+        obs.append(f"Observable error budget {res.pauli_telemetry['expectation_error_bound']!r} exceeds {tol!r}")
+    if res.abs_diff is not None and not res.pauli_telemetry["reference_agrees"]:
         obs.append(f"Backend mismatch: |exact - pauli| = {res.abs_diff:.3e} > tol={tol}")
     return VerificationReceipt(
         domain="quantum_compute",
         passed=res.passed,
-        sheaf_verdict=res.sheaf_verdict if res.passed else "OBSTRUCTION_DETECTED",
+        sheaf_verdict=res.sheaf_verdict,
         obstructions=obs,
         metrics={
             "n_qubits": n_qubits,
             "exact_expectation": res.exact_expectation,
             "pauli_expectation": res.pauli_expectation,
             "abs_diff": res.abs_diff,
-            "discarded_l2_mass": res.pauli_telemetry["discarded_l2_mass"],
-            "certifies_exact": res.pauli_telemetry["certifies_exact"],
+            **res.pauli_telemetry,
         },
         details=res.pauli_telemetry,
     )

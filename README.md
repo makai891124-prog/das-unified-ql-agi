@@ -1,5 +1,7 @@
 # DAS-Unified-QL-AGI
 
+> [Pauli propagation correction and regression guide](research/math-fixes-2026-12/REPORT.md) · Pauli telemetry now separates signed-permutation exactness, truncation, arithmetic error and independent numerical agreement. Cross-verification requires a second backend (up to 14 qubits). Historical squared-mass data alone cannot certify an observable or a computational complexity separation.
+
 **Twisted Cohomological Operator Presheaves (TCOP) & Locally Runnable Quantum-Inspired Autonomous Self-Iterating System**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -9,7 +11,7 @@
 
 > **Epistemic Discipline ("实事求是"):**
 > 1. **Higher-Level Unification, Not Loose Alignment:** All prior algebraic, topological, forcing, quantum-contextuality, non-commutative sequence, and agent-reconciliation constructions are derived as **exact functorial specializations** of one zero-import Lean 4.36.0 parent framework — **Twisted Cohomological Operator Presheaves (TCOP)** (`lean/`, 32 headline theorems, 0 `sorry`, 0 `native_decide`, 0 custom axioms, `leanchecker --fresh` exit `0`).
-> 2. **Proven Complexity & Governance Boundaries:** We explicitly prove and enforce the **classical-vs-$\mathsf{BQP}$ truncation boundary**, the **Hurwitz–Adams $k=4$ Sedenion zero-divisor ceiling**, and the **Gödel–Goodhart self-grading vulnerability no-go theorem**. Local quantum-inspired computing provides norm preservation, 4×–8× adapter compression, exact tractable-island verification, and spectral inductive biases — **not** general exponential $\mathsf{BQP}$ speedup.
+> 2. **Proven Complexity & Governance Boundaries:** We explicitly prove and enforce a **simulator-specific Pauli truncation guard**, the **Hurwitz–Adams $k=4$ Sedenion zero-divisor ceiling**, and the **Gödel–Goodhart self-grading vulnerability no-go theorem**. Local quantum-inspired computing provides norm preservation, 4×–8× adapter compression, exact tractable-island verification, and spectral inductive biases — **not** general exponential $\mathsf{BQP}$ speedup.
 > 3. **Honest Empirical Disclosure:** All negative/nuanced empirical results (naive-SFT 25% anchor forgetting caught by the gate, live 7B fast-loop code repair tie at 1/4 retaining baseline, and 0/6 exact verbatim string-key recall at 40 steps) are preserved verbatim. We do **not** claim human-level AGI on a 16 GiB consumer GPU (`is_agi_certificate = False`).
 
 ---
@@ -32,7 +34,7 @@ All metrics below come directly from [`results/full_system_verification.json`](r
 |---|---|---|
 | **$\mathrm{SO}(4)$ GPU Parallel Scan (`float64`, `T=512`)** | **`43.78×`** speedup vs. sequential, max err **`6.88e-15`**, norm drift **`6.44e-15`** | Exact associative parallel prefix scan |
 | **Octonion $M_8$ Envelope GPU Scan (`T=512`)** | Max err **`3.89e-15`**, norm drift **`3.11e-15`** (raw $\mathbb{O}$ non-assoc = `2.0`) | Envelope lift restores exact associativity |
-| **8Q Non-Clifford Cross-Verification** | Exact `0.9599381347` vs. Sparse Pauli `0.9599381347` (diff **`8.88e-16`**) | `CERTIFIED_GLOBAL_DESCENT` |
+| **8Q Non-Clifford Cross-Verification (historical)** | Exact `0.9599381347` vs. Sparse Pauli `0.9599381347` (diff **`8.88e-16`**) | Numerical agreement, before observable bounds |
 | **50Q T-Gate Brickwork ($\theta=\pi/4$)** | Kept $L_2$ `0.1737`, Discarded $L_2$ **`0.8263`** (`82.63%` lost) | `OBSTRUCTION_REFUSED` (`bqp_cliff_warning=True`) |
 | **Contextual XOR Routing (5 seeds)** | Hadamard–Walsh ($k=0$): **`94.5%`** vs. Classical UCB1: `26.25%` | Spectral inductive bias (not $\mathsf{BQP}$ speedup) |
 | **Live Lean 4.36 Proof Synthesis (Local 7B)** | **`2/3`** zero-import theorems proved & kernel-verified in round 1 (`2.18–3.98s`) | Live local `lean.exe` verification |
